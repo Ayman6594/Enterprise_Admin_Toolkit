@@ -8,40 +8,16 @@
     logging, try/catch, and SupportsShouldProcess on every action that
     changes an account's state.
 
-    IMPORTANT - runs in the caller's current security context (Kerberos/NTLM
-    via the logged-on user), same as running these cmdlets directly in a
-    PowerShell session on a domain-joined machine. It does NOT prompt for
-    separate admin credentials by default. If you need to run this as a
-    different account (e.g. a dedicated "SupportTools" service/admin account
-    rather than your own elevated account - the least-privilege pattern most
-    enterprises actually want), every function below accepts an optional
-    -Credential parameter that gets passed straight through to the
-    underlying AD cmdlet.
+    Runs in the caller's current security context by default. Every function
+    accepts an optional -Credential parameter to run as a dedicated
+    least-privilege account instead.
 
 .NOTES
     Requires: ActiveDirectory module (RSAT-AD-PowerShell), a domain-joined
     machine, and an account with the relevant AD permissions delegated to it.
-    Test against a lab domain - never against production AD.
 #>
 
 function New-ADUserAccount {
-    <#
-    .SYNOPSIS
-        Creates a new Active Directory user account.
-    .PARAMETER GivenName
-        First name.
-    .PARAMETER Surname
-        Last name.
-    .PARAMETER SamAccountName
-        Logon name (e.g. "jdupont"). Must be unique in the domain.
-    .PARAMETER OUPath
-        Distinguished Name of the target OU, e.g. "OU=Support,DC=corp,DC=local".
-        If omitted, AD places the account in the default Users container.
-    .PARAMETER Credential
-        Optional alternate credential to run the operation as.
-    .EXAMPLE
-        New-ADUserAccount -GivenName "Jean" -Surname "Dupont" -SamAccountName "jdupont" -OUPath "OU=Support,DC=corp,DC=local"
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)] [string]$GivenName,
@@ -61,9 +37,6 @@ function New-ADUserAccount {
         try {
             Write-ToolkitLog -Message "Creating AD user '$SamAccountName' ($GivenName $Surname)" -Level INFO -Module ActiveDirectory
 
-            # Temporary password + ChangePasswordAtLogon: standard enterprise onboarding
-            # pattern - the account is created but unusable until the new hire sets
-            # their own password on first logon.
             $tempPassword = ConvertTo-SecureString -String ([System.Guid]::NewGuid().ToString().Substring(0, 12) + "!Aa1") -AsPlainText -Force
 
             $params = @{
@@ -97,12 +70,6 @@ function New-ADUserAccount {
 }
 
 function Disable-ADUserAccount {
-    <#
-    .SYNOPSIS
-        Disables an Active Directory user account.
-    .PARAMETER SamAccountName
-        Logon name of the account to disable.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)] [string]$SamAccountName,
@@ -133,12 +100,6 @@ function Disable-ADUserAccount {
 }
 
 function Enable-ADUserAccount {
-    <#
-    .SYNOPSIS
-        Enables a previously disabled Active Directory user account.
-    .PARAMETER SamAccountName
-        Logon name of the account to enable.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)] [string]$SamAccountName,
@@ -169,17 +130,6 @@ function Enable-ADUserAccount {
 }
 
 function Unlock-ADUserAccount {
-    <#
-    .SYNOPSIS
-        Unlocks an Active Directory user account locked out by failed logon attempts.
-    .DESCRIPTION
-        This is one of the single most common IT Support tickets in any
-        enterprise. Worth knowing: an account locks out due to the domain's
-        Account Lockout Policy (bad password attempt threshold) - this function
-        clears the lock, it does not change the policy itself.
-    .PARAMETER SamAccountName
-        Logon name of the account to unlock.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)] [string]$SamAccountName,
@@ -210,19 +160,6 @@ function Unlock-ADUserAccount {
 }
 
 function Reset-ADUserPassword {
-    <#
-    .SYNOPSIS
-        Resets an Active Directory user's password.
-    .DESCRIPTION
-        Prompts interactively via Read-Host -AsSecureString - the new password
-        is never stored as plaintext in a variable, printed to the console, or
-        written to the log file. Only the action itself is logged, never the
-        password value.
-    .PARAMETER SamAccountName
-        Logon name of the account.
-    .PARAMETER ForceChangeAtLogon
-        If set (default: true), the user must change this password on next logon.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)] [string]$SamAccountName,
@@ -263,14 +200,6 @@ function Reset-ADUserPassword {
 }
 
 function Add-ADUserToGroupCustom {
-    <#
-    .SYNOPSIS
-        Adds an Active Directory user to a group.
-    .PARAMETER SamAccountName
-        Logon name of the user.
-    .PARAMETER GroupName
-        Name of the target AD group.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)] [string]$SamAccountName,
@@ -302,14 +231,6 @@ function Add-ADUserToGroupCustom {
 }
 
 function Remove-ADUserFromGroupCustom {
-    <#
-    .SYNOPSIS
-        Removes an Active Directory user from a group.
-    .PARAMETER SamAccountName
-        Logon name of the user.
-    .PARAMETER GroupName
-        Name of the AD group to remove the user from.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)] [string]$SamAccountName,
@@ -341,14 +262,6 @@ function Remove-ADUserFromGroupCustom {
 }
 
 function Get-DisabledADUsers {
-    <#
-    .SYNOPSIS
-        Lists all disabled user accounts in the domain.
-    .DESCRIPTION
-        Useful both for support (find an account you disabled earlier) and for
-        security auditing (v3.0 will build on this to flag stale disabled
-        accounts that should be deleted, not just disabled).
-    #>
     [CmdletBinding()]
     param(
         [Parameter()] [System.Management.Automation.PSCredential]$Credential
@@ -367,7 +280,7 @@ function Get-DisabledADUsers {
 
         $result = Get-ADUser @params | Select-Object SamAccountName, Name, LastLogonDate
 
-        Write-ToolkitLog -Message "Found $($result.Count) disabled AD user(s)" -Level SUCCESS -Module ActiveDirectory
+        Write-ToolkitLog -Message "Found $((Get-ItemCount $result)) disabled AD user(s)" -Level SUCCESS -Module ActiveDirectory
         return $result
     }
     catch {
@@ -377,14 +290,6 @@ function Get-DisabledADUsers {
 }
 
 function Get-LockedADUsers {
-    <#
-    .SYNOPSIS
-        Lists all currently locked-out user accounts in the domain.
-    .DESCRIPTION
-        Wraps Search-ADAccount -LockedOut, which is the correct built-in
-        cmdlet for this (much more reliable than filtering Get-ADUser on
-        lockoutTime manually).
-    #>
     [CmdletBinding()]
     param(
         [Parameter()] [System.Management.Automation.PSCredential]$Credential
@@ -403,7 +308,7 @@ function Get-LockedADUsers {
 
         $result = Search-ADAccount @params | Select-Object SamAccountName, Name, LockedOut, LastLogonDate
 
-        Write-ToolkitLog -Message "Found $($result.Count) locked AD user(s)" -Level SUCCESS -Module ActiveDirectory
+        Write-ToolkitLog -Message "Found $((Get-ItemCount $result)) locked AD user(s)" -Level SUCCESS -Module ActiveDirectory
         return $result
     }
     catch {

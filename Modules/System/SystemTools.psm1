@@ -3,19 +3,10 @@
     System Administration module (v2.0) for Enterprise Admin Toolkit.
 
 .DESCRIPTION
-    Local machine administration tasks - no AD/domain dependency, so these
-    work on any Windows machine (unlike Modules\ActiveDirectory). Same
-    conventions: structured returns, logging, try/catch.
+    Local machine administration tasks - no AD/domain dependency.
 #>
 
 function Get-DiskUsageReport {
-    <#
-    .SYNOPSIS
-        Reports disk usage for all local fixed drives.
-    .DESCRIPTION
-        Flags drives over 90% used - the threshold most monitoring tools
-        (and most enterprises) alert on for "disk getting critical."
-    #>
     [CmdletBinding()]
     param()
 
@@ -42,7 +33,7 @@ function Get-DiskUsageReport {
 
         $critical = $result | Where-Object { $_.Status -eq "CRITICAL" }
         $level = if ($critical) { "WARN" } else { "SUCCESS" }
-        Write-ToolkitLog -Message "Disk usage report generated - $($critical.Count) drive(s) critical" -Level $level -Module System
+        Write-ToolkitLog -Message "Disk usage report generated - $((Get-ItemCount $critical)) drive(s) critical" -Level $level -Module System
 
         return $result
     }
@@ -53,14 +44,6 @@ function Get-DiskUsageReport {
 }
 
 function Restart-ServiceCustom {
-    <#
-    .SYNOPSIS
-        Restarts a Windows service by name.
-    .PARAMETER ServiceName
-        Name (not display name) of the service, e.g. "Spooler".
-    .EXAMPLE
-        Restart-ServiceCustom -ServiceName "Spooler"
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)]
@@ -97,10 +80,6 @@ function Restart-ServiceCustom {
 }
 
 function Get-RunningServicesReport {
-    <#
-    .SYNOPSIS
-        Lists all currently running Windows services.
-    #>
     [CmdletBinding()]
     param()
 
@@ -112,7 +91,7 @@ function Get-RunningServicesReport {
             Select-Object Name, DisplayName, StartType |
             Sort-Object DisplayName
 
-        Write-ToolkitLog -Message "Found $($result.Count) running service(s)" -Level SUCCESS -Module System
+        Write-ToolkitLog -Message "Found $((Get-ItemCount $result)) running service(s)" -Level SUCCESS -Module System
         return $result
     }
     catch {
@@ -123,14 +102,10 @@ function Get-RunningServicesReport {
 
 function Get-InstalledSoftwareReport {
     <#
-    .SYNOPSIS
-        Reports installed software from the registry (32-bit and 64-bit views).
     .DESCRIPTION
         Reads the Uninstall registry keys directly rather than using
-        Win32_Product (WMI) - Win32_Product is well known to be slow and to
-        trigger a repair/reconfigure of every MSI package it touches, which
-        is a real (if obscure) production incident risk. This is exactly the
-        kind of "gotcha" worth remembering for interviews and for real work.
+        Win32_Product - Win32_Product silently triggers a repair/reconfigure
+        of every MSI package it touches, a known production risk.
     #>
     [CmdletBinding()]
     param()
@@ -148,7 +123,7 @@ function Get-InstalledSoftwareReport {
             Select-Object DisplayName, DisplayVersion, Publisher, InstallDate |
             Sort-Object DisplayName -Unique
 
-        Write-ToolkitLog -Message "Installed software report generated - $($result.Count) entries" -Level SUCCESS -Module System
+        Write-ToolkitLog -Message "Installed software report generated - $((Get-ItemCount $result)) entries" -Level SUCCESS -Module System
         return $result
     }
     catch {
@@ -158,10 +133,6 @@ function Get-InstalledSoftwareReport {
 }
 
 function Get-SystemInfoReport {
-    <#
-    .SYNOPSIS
-        Reports key system information: OS, hardware, uptime.
-    #>
     [CmdletBinding()]
     param()
 

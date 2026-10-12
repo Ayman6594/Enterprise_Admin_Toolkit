@@ -209,7 +209,7 @@ function Get-CriticalServiceStatus {
 
     $down = $result | Where-Object { $_.Status -ne "OK" }
     $level = if ($down) { "WARN" } else { "SUCCESS" }
-    Write-ToolkitLog -Message "Critical service sweep on $ComputerName - $($down.Count) of $($criticalList.Count) not running" -Level $level -Module Monitoring
+    Write-ToolkitLog -Message "Critical service sweep on $ComputerName - $((Get-ItemCount $down)) of $($criticalList.Count) not running" -Level $level -Module Monitoring
     return $result
 }
 

@@ -149,7 +149,7 @@ function Get-RemoteDiskUsage {
 
         $critical = $result | Where-Object { $_.Status -eq "CRITICAL" }
         $level = if ($critical) { "WARN" } else { "SUCCESS" }
-        Write-ToolkitLog -Message "Disk check on $ComputerName - $($critical.Count) drive(s) critical" -Level $level -Module Monitoring
+        Write-ToolkitLog -Message "Disk check on $ComputerName - $((Get-ItemCount $critical)) drive(s) critical" -Level $level -Module Monitoring
         return $result
     }
     catch {
@@ -244,7 +244,7 @@ function Get-ServiceHealthCheck {
 
         $down = $result | Where-Object { $_.Status -ne "OK" }
         $level = if ($down) { "WARN" } else { "SUCCESS" }
-        Write-ToolkitLog -Message "Service health check on $ComputerName - $($down.Count) service(s) not running" -Level $level -Module Monitoring
+        Write-ToolkitLog -Message "Service health check on $ComputerName - $((Get-ItemCount $down)) service(s) not running" -Level $level -Module Monitoring
         return $result
     }
     catch {

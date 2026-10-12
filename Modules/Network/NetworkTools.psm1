@@ -15,12 +15,6 @@
 #>
 
 function Get-FullIPConfig {
-    <#
-    .SYNOPSIS
-        Displays full IP configuration for all active network adapters.
-    .EXAMPLE
-        Get-FullIPConfig
-    #>
     [CmdletBinding()]
     param()
 
@@ -39,7 +33,7 @@ function Get-FullIPConfig {
             }
         }
 
-        Write-ToolkitLog -Message "IP configuration retrieved for $($result.Count) adapter(s)" -Level SUCCESS -Module Network
+        Write-ToolkitLog -Message "IP configuration retrieved for $((Get-ItemCount $result)) adapter(s)" -Level SUCCESS -Module Network
         return $result
     }
     catch {
@@ -49,14 +43,6 @@ function Get-FullIPConfig {
 }
 
 function Test-InternetConnectivity {
-    <#
-    .SYNOPSIS
-        Tests internet connectivity against reliable, well-known hosts.
-    .DESCRIPTION
-        Tests both public DNS (1.1.1.1, 8.8.8.8) and DNS resolution, so you can
-        immediately tell "no internet" apart from "internet OK, DNS broken" -
-        two very different fixes.
-    #>
     [CmdletBinding()]
     param()
 
@@ -91,16 +77,6 @@ function Test-InternetConnectivity {
 }
 
 function Invoke-CustomPing {
-    <#
-    .SYNOPSIS
-        Pings a user-specified host.
-    .PARAMETER TargetHost
-        Hostname or IP address to ping.
-    .PARAMETER Count
-        Number of pings to send. Default 4.
-    .EXAMPLE
-        Invoke-CustomPing -TargetHost "google.com" -Count 4
-    #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
@@ -125,12 +101,6 @@ function Invoke-CustomPing {
 }
 
 function Invoke-CustomTraceroute {
-    <#
-    .SYNOPSIS
-        Runs a traceroute (tracert) to a target host.
-    .PARAMETER TargetHost
-        Hostname or IP address to trace.
-    #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
@@ -139,7 +109,6 @@ function Invoke-CustomTraceroute {
 
     try {
         Write-ToolkitLog -Message "Running traceroute to $TargetHost" -Level INFO -Module Network
-        # Test-NetConnection -TraceRoute returns structured hop data, unlike raw tracert.exe
         $result = Test-NetConnection -ComputerName $TargetHost -TraceRoute -ErrorAction Stop
         Write-ToolkitLog -Message "Traceroute to $TargetHost completed" -Level SUCCESS -Module Network
         return $result | Select-Object ComputerName, RemoteAddress, TraceRoute
@@ -151,10 +120,6 @@ function Invoke-CustomTraceroute {
 }
 
 function Clear-DNSCacheCustom {
-    <#
-    .SYNOPSIS
-        Flushes the local DNS resolver cache.
-    #>
     [CmdletBinding()]
     param()
 
@@ -171,13 +136,6 @@ function Clear-DNSCacheCustom {
 }
 
 function Reset-IPAddress {
-    <#
-    .SYNOPSIS
-        Releases and renews the IP address on all adapters (ipconfig /release + /renew).
-    .DESCRIPTION
-        Requires elevation. Equivalent to running ipconfig /release then /renew,
-        but wrapped with admin-check, logging, and error handling.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param()
 
@@ -206,13 +164,6 @@ function Reset-IPAddress {
 }
 
 function Reset-WinsockCatalog {
-    <#
-    .SYNOPSIS
-        Resets the Winsock catalog (netsh winsock reset).
-    .DESCRIPTION
-        Requires elevation and a reboot to take effect. Use when a machine has
-        broken sockets after malware removal or a bad VPN client uninstall.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param()
 
@@ -238,13 +189,6 @@ function Reset-WinsockCatalog {
 }
 
 function Reset-TCPIPStack {
-    <#
-    .SYNOPSIS
-        Resets the TCP/IP stack (netsh int ip reset).
-    .DESCRIPTION
-        Requires elevation and a reboot. Use for persistent connectivity issues
-        that survive a Winsock reset.
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param()
 
@@ -274,12 +218,6 @@ function Open-NetworkSettingsTool { Write-ToolkitLog -Message "Opening Network S
 function Open-NetworkTroubleshooterTool { Write-ToolkitLog -Message "Opening Network Troubleshooter" -Level INFO -Module Network; Start-Process msdt.exe -ArgumentList "/id NetworkDiagnosticsNetworkAdapter" }
 
 function Test-DNSResolution {
-    <#
-    .SYNOPSIS
-        Tests DNS resolution for a given hostname.
-    .PARAMETER TargetHost
-        Hostname to resolve.
-    #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
@@ -301,16 +239,6 @@ function Test-DNSResolution {
 }
 
 function Test-PortConnectivity {
-    <#
-    .SYNOPSIS
-        Tests TCP port connectivity to a target host.
-    .PARAMETER TargetHost
-        Hostname or IP address.
-    .PARAMETER Port
-        TCP port number to test.
-    .EXAMPLE
-        Test-PortConnectivity -TargetHost "smtp.office365.com" -Port 587
-    #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
@@ -341,27 +269,6 @@ function Test-PortConnectivity {
 }
 
 function Get-PingStatistics {
-    <#
-    .SYNOPSIS
-        Runs an extended ping test and returns loss/latency/jitter statistics.
-    .DESCRIPTION
-        Replaces the "ping -t" pattern (infinite, blocking, no return value) with
-        a bounded, scriptable test. This is the difference between a script you
-        can only run interactively and one you can call from a report or a
-        monitoring job later (v4.0).
-
-        Jitter (average change in latency between consecutive packets) is
-        included because packet loss alone doesn't tell the full story - a link
-        with 0% loss but high jitter will still break VoIP calls and feel laggy
-        over RDP. This is the kind of metric a NOC/network engineer checks that
-        a basic ping test misses.
-    .PARAMETER TargetHost
-        Hostname or IP address to test.
-    .PARAMETER Count
-        Number of packets to send (1-100). Default 20.
-    .EXAMPLE
-        Get-PingStatistics -TargetHost "8.8.8.8" -Count 30
-    #>
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
@@ -375,8 +282,6 @@ function Get-PingStatistics {
     try {
         Write-ToolkitLog -Message "Running extended ping test to $TargetHost ($Count packets)" -Level INFO -Module Network
 
-        # -ErrorAction SilentlyContinue: a failed packet should not abort the whole
-        # test - we need it to show up as loss, not throw.
         $replies  = Test-Connection -ComputerName $TargetHost -Count $Count -ErrorAction SilentlyContinue
         $received = $replies.Count
         $lost     = $Count - $received
@@ -401,7 +306,6 @@ function Get-PingStatistics {
         $maxMs = ($times | Measure-Object -Maximum).Maximum
         $avgMs = [math]::Round(($times | Measure-Object -Average).Average, 1)
 
-        # Jitter = average absolute delta between consecutive replies
         $diffs = for ($i = 1; $i -lt $times.Count; $i++) { [math]::Abs($times[$i] - $times[$i - 1]) }
         $jitterMs = if ($diffs) { [math]::Round(($diffs | Measure-Object -Average).Average, 1) } else { 0 }
 
@@ -426,18 +330,6 @@ function Get-PingStatistics {
 }
 
 function Restart-ExplorerShell {
-    <#
-    .SYNOPSIS
-        Force-restarts the Windows Explorer shell (explorer.exe).
-    .DESCRIPTION
-        Common fix for a frozen taskbar, unresponsive Start menu, or icons that
-        won't refresh. This closes ALL open Explorer windows, which is why it
-        implements SupportsShouldProcess - unlike the original .bat version,
-        this will not run without an explicit confirmation (or -Confirm:$false
-        if called non-interactively from the menu).
-    .EXAMPLE
-        Restart-ExplorerShell
-    #>
     [CmdletBinding(SupportsShouldProcess = $true)]
     param()
 

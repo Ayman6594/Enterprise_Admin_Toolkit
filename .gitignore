@@ -1,7 +1,7 @@
 # Logs contain operational data (usernames, timestamps, targeted hosts) - never commit
 Logs/*.log
 
-# Local overrides / secrets - if you add credential handling later, this is where it lands
+# Local overrides / secrets
 Config/*.local.psd1
 Config/secrets.psd1
 
@@ -9,3 +9,5 @@ Config/secrets.psd1
 *.suo
 .vscode/
 Thumbs.db
+
+Documentation/dashboard.html

@@ -74,14 +74,14 @@ function New-SecurityReportSummary {
         ReportType         = "Security Report"
         GeneratedAt         = Get-Date
         WindowHours         = $Hours
-        TotalEvents         = $timeline.Count
-        FailedLogonCount    = $failed.Count
+        TotalEvents         = (Get-ItemCount $timeline)
+        FailedLogonCount    = (Get-ItemCount $failed)
         EventsByCategory    = $byCategory
         MostRecentFailure   = $failed | Sort-Object TimeCreated -Descending | Select-Object -First 1
     }
 
-    $level = if ($failed.Count -gt 5) { "WARN" } else { "SUCCESS" }
-    Write-ToolkitLog -Message "Security report generated - $($failed.Count) failed logon(s) in window" -Level $level -Module Reports
+    $level = if ((Get-ItemCount $failed) -gt 5) { "WARN" } else { "SUCCESS" }
+    Write-ToolkitLog -Message "Security report generated - $((Get-ItemCount $failed)) failed logon(s) in window" -Level $level -Module Reports
     return $result
 }
 
@@ -109,12 +109,12 @@ function New-ServerAuditReport {
         ReportType         = "Server Audit Report"
         GeneratedAt         = Get-Date
         SystemInfo          = $sysInfo
-        InstalledSoftwareCount = $software.Count
+        InstalledSoftwareCount = (Get-ItemCount $software)
         LocalAdministrators = $localAdmins
         Disks               = $disks
     }
 
-    Write-ToolkitLog -Message "Server audit report generated - $($software.Count) software entries, $($localAdmins.Count) local admin(s)" -Level SUCCESS -Module Reports
+    Write-ToolkitLog -Message "Server audit report generated - $((Get-ItemCount $software)) software entries, $((Get-ItemCount $localAdmins)) local admin(s)" -Level SUCCESS -Module Reports
     return $result
 }
 
