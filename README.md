@@ -13,10 +13,20 @@ It evolves through multiple versions, gradually adding advanced enterprise featu
 | Version | Focus | Status |
 |---|---|---|
 | v1.0 | Network Troubleshooting Toolkit | ✅ Complete |
-| v2.0 | System Administration Toolkit (Active Directory) | ✅ Complete |
-| v3.0 | Security Operations Toolkit (Blue Team) | ✅ Complete (non-AD portions verified; AD-dependent auditing functions pending lab) |
-| v4.0 | Monitoring & Reporting Platform | ✅ Built (local checks verified; remote Windows and Linux/SSH monitoring pending test targets) |
+| v2.0 | System Administration Toolkit (Active Directory) | ✅ Built (System Administration fully tested; AD menu partially tested on a lab domain, see Testing status) |
+| v3.0 | Security Operations Toolkit (Blue Team) | ✅ Built (workstation features fully tested; Domain Admin audit and password policy review tested on a lab DC) |
+| v4.0 | Monitoring & Reporting Platform | ✅ Built (local monitoring and reports tested; remote Windows and Linux/SSH monitoring not yet tested) |
 | v5.0 | Enterprise Operations Console (WPF GUI) | 🔜 Planned |
+
+## Testing status
+
+Tested on two environments:
+- **Windows 10 Pro workstation** (not domain-joined, French display language): all Network and System Administration features, the local Security Operations features (logon, privileged-logon and timeline queries, Local Administrators audit, event search, user investigation), local health monitoring, process monitoring and every report including the HTML dashboard.
+- **Hyper-V lab domain** (`corp.local`, Windows Server 2022 domain controller, French edition): *List Disabled Users*, *List Locked Users*, *Domain Admin Audit* and *Password Policy Review* verified against the live domain. Testing there found and fixed three bugs (see the design notes under v3.0).
+
+**Implemented but not yet exercised against a domain:** the AD write actions (create, disable, enable, unlock, reset password, group membership), the domain-controller event queries (user created/deleted, group membership changes), the Account Lockout and Disabled Accounts audits, and the domain-controller branch of the Local Administrators audit.
+
+**Not tested:** monitoring a remote Windows machine across the network (the remote code path was only exercised through a local WinRM failure that was found and fixed), and Linux monitoring over SSH.
 
 ## Getting Started
 
