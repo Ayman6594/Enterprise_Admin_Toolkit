@@ -1,5 +1,10 @@
 # Enterprise Admin Toolkit
 
+[![CI](https://github.com/Ayman6594/Enterprise_Admin_Toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/Ayman6594/Enterprise_Admin_Toolkit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![PowerShell 5.1+](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell&logoColor=white)
+![Windows](https://img.shields.io/badge/platform-Windows-0078D6)
+
 A PowerShell-based administration, monitoring, and security toolkit built to automate common IT Operations, System Administration, Security Monitoring, and Infrastructure Support tasks.
 
 ## Purpose
@@ -7,6 +12,19 @@ A PowerShell-based administration, monitoring, and security toolkit built to aut
 This project simulates a real-world enterprise administration console used by IT Support, System Administrators, NOC Engineers, and Security Analysts.
 
 It evolves through multiple versions, gradually adding advanced enterprise features: from basic network troubleshooting up to a full WPF GUI console with Active Directory, security monitoring, and reporting.
+
+## Screenshots
+
+The v5.0 Operations Console (Dark theme), captured on a Windows 10 lab client.
+
+| | |
+|---|---|
+| ![Dashboard](Screenshots/01-dashboard.png)<br>**Dashboard**: live tiles, resources, critical services | ![Endpoint compliance](Screenshots/07-endpoint-compliance.png)<br>**Endpoint security**: compliance score and checks |
+| ![Security](Screenshots/04-security.png)<br>**Security**: logons, accounts, local administrators, timeline | ![Monitoring](Screenshots/05-monitoring.png)<br>**Monitoring**: watch list of Windows hosts |
+| ![Server health details](Screenshots/06-monitoring-health.png)<br>**Detail window**: Copy, Save CSV, Save HTML | ![USB drives](Screenshots/08-endpoint-usb.png)<br>**USB drives**: Defender scan and file check |
+| ![Logs with SIEM export](Screenshots/10-logs-siem.png)<br>**Logs**: filters, CSV, HTML, JSON and CEF for a SIEM | ![Settings](Screenshots/11-settings.png)<br>**Settings**: profiles, thresholds, validation |
+| ![Network](Screenshots/02-network.png)<br>**Network**: adapters, connectivity, diagnostics (addresses blurred) | ![System](Screenshots/03-system.png)<br>**System**: hardware, disks, services |
+| ![Reports](Screenshots/09-reports.png)<br>**Reports**: health, security, audit, HTML dashboard | ![Safety and access](Screenshots/12-settings-safety.png)<br>**Safety and access**: simulation mode, roles, audit chain |
 
 ## Status
 
