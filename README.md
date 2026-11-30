@@ -21,10 +21,11 @@ The v5.0 Operations Console (Dark theme), captured on a Windows 10 lab client.
 |---|---|
 | ![Dashboard](Screenshots/01-dashboard.png)<br>**Dashboard**: live tiles, resources, critical services | ![Endpoint compliance](Screenshots/07-endpoint-compliance.png)<br>**Endpoint security**: compliance score and checks |
 | ![Security](Screenshots/04-security.png)<br>**Security**: logons, accounts, local administrators, timeline | ![Monitoring](Screenshots/05-monitoring.png)<br>**Monitoring**: watch list of Windows hosts |
-| ![Server health details](Screenshots/06-monitoring-health.png)<br>**Detail window**: Copy, Save CSV, Save HTML | ![USB drives](Screenshots/08-endpoint-usb.png)<br>**USB drives**: Defender scan and file check |
+| ![Server health details](Screenshots/06-monitoring-health.png)<br>**Detail window**: Copy, Save CSV, Save HTML | ![USB drives](Screenshots/08-endpoint-usb.png)<br>**USB drives**: new-drive alert, Defender scan and file check |
 | ![Logs with SIEM export](Screenshots/10-logs-siem.png)<br>**Logs**: filters, CSV, HTML, JSON and CEF for a SIEM | ![Settings](Screenshots/11-settings.png)<br>**Settings**: profiles, thresholds, validation |
 | ![Network](Screenshots/02-network.png)<br>**Network**: adapters, connectivity, diagnostics (addresses blurred) | ![System](Screenshots/03-system.png)<br>**System**: hardware, disks, services |
 | ![Reports](Screenshots/09-reports.png)<br>**Reports**: health, security, audit, HTML dashboard | ![Safety and access](Screenshots/12-settings-safety.png)<br>**Safety and access**: simulation mode, roles, audit chain |
+| ![Dashboard alert](Screenshots/14-dashboard-alert.png)<br>**Alerts**: a critical CPU load turns the tile red and raises an alert | ![Themes](Screenshots/13-themes.png)<br>**Themes**: Dark, Light and HighContrast (Settings page) |
 
 ## Status
 
@@ -34,7 +35,7 @@ The v5.0 Operations Console (Dark theme), captured on a Windows 10 lab client.
 | v2.0 | System Administration Toolkit (Active Directory) | ✅ Built (System Administration fully tested; AD menu partially tested on a lab domain, see Testing status) |
 | v3.0 | Security Operations Toolkit (Blue Team) | ✅ Built (workstation features fully tested; Domain Admin audit and password policy review tested on a lab DC) |
 | v4.0 | Monitoring & Reporting Platform | ✅ Built (local monitoring and reports tested; remote Windows and Linux/SSH monitoring not yet tested) |
-| v5.0 | Enterprise Operations Console (WPF GUI) | ✅ Complete: verified on two Windows 10 PCs (Dark theme, English and French, all pages, exports, scheduled report, signing); CI green on Windows PowerShell 5.1 and PowerShell 7. AD writes are covered by a fake-AD test but **not yet run against a live domain**; Light/HighContrast themes still to be checked (see `Documentation\LAB-TEST-CHECKLIST.md`) |
+| v5.0 | Enterprise Operations Console (WPF GUI) | ✅ Complete: verified on two Windows 10 PCs (Dark theme, English and French, all pages, exports, scheduled report, signing); CI green on Windows PowerShell 5.1 and PowerShell 7. AD writes are covered by a fake-AD test but **not yet run against a live domain**; Light and HighContrast themes seen on the Settings page only, other pages still to be checked (see `Documentation\LAB-TEST-CHECKLIST.md`) |
 
 ## Quick start on a new PC
 
@@ -60,7 +61,7 @@ Tested on two environments:
 
 **Not tested:** monitoring a remote Windows machine across the network (the remote code path was only exercised through a local WinRM failure that was found and fixed), and Linux monitoring over SSH.
 
-**v5.0 GUI:** the logic is covered by `Tests\Test-ConsoleLogic.ps1` (config, rules, models, themes, languages, endpoint checks, task engine) and `Tests\Test-AdIntegration.ps1` (the real AD module code against an in-memory fake AD: parameters, properties, `-WhatIf`, errors, no password in logs). Both are run by the CI workflow on Windows PowerShell 5.1 and PowerShell 7 (the workflow passes on GitHub). The window itself was checked by hand on two Windows 10 PCs, a lab client and a second laptop (Dark theme, English and French labels, Reports, Logs, Settings, Endpoint, the scheduled report and the signing tool). **Not yet verified:** AD write actions on a live domain, Light/HighContrast themes, some Settings and USB-scan flows. A fake AD proves the toolkit calls the cmdlets correctly, not that a real domain accepts the change.
+**v5.0 GUI:** the logic is covered by `Tests\Test-ConsoleLogic.ps1` (config, rules, models, themes, languages, endpoint checks, task engine) and `Tests\Test-AdIntegration.ps1` (the real AD module code against an in-memory fake AD: parameters, properties, `-WhatIf`, errors, no password in logs). Both are run by the CI workflow on Windows PowerShell 5.1 and PowerShell 7 (the workflow passes on GitHub). The window itself was checked by hand on two Windows 10 PCs, a lab client and a second laptop (Dark theme, English and French labels, Reports, Logs, Settings, Endpoint, the scheduled report and the signing tool). **Not yet verified:** AD write actions on a live domain, Light/HighContrast themes on every page (seen on the Settings page), some Settings and USB-scan flows. A fake AD proves the toolkit calls the cmdlets correctly, not that a real domain accepts the change.
 
 ## Getting Started
 
@@ -170,7 +171,7 @@ WPF GUI that calls the same module functions as the console menu; it never re-im
 |---|---|---|
 | 1 | Dark main window, side navigation, live dashboard (domain users, locked accounts, failed logons, server health, storage, critical alerts), background queries | Built; display verified on a lab client without RSAT (AD tiles untested) |
 | 2 | One page per module: Network, System, Security, Monitoring, Active Directory (last) | Done: Network and System pages verified on a lab client; Security page verified; Monitoring page verified (Linux over SSH untested); Active Directory page written (user search, details with groups, unlock/enable/disable, secure password reset, group add/remove, create user, all with confirmations and protected accounts), **untested against a real domain controller** |
-| 3 | Reports, Logs, Settings, roles, simulation, audit chain, export, themes, French, Endpoint security, SIEM export, tools | Built and covered by tests; Reports, Logs, Settings, Endpoint and French labels seen on a real desktop; Light/HighContrast, roles with real groups, simulation and the justification dialog still to check |
+| 3 | Reports, Logs, Settings, roles, simulation, audit chain, export, themes, French, Endpoint security, SIEM export, tools | Built and covered by tests; Reports, Logs, Settings, Endpoint and French labels seen on a real desktop; Light/HighContrast seen on the Settings page only; roles with real groups, simulation and the justification dialog still to check |
 
 **Design notes:**
 - **The UI thread never runs a query.** A `RunspacePool` executes toolkit functions in the background (`GUI\Engine\AsyncTasks.psm1`); a `DispatcherTimer` on the UI thread harvests finished tasks and runs their callbacks, so a slow Security-log read cannot freeze the window.

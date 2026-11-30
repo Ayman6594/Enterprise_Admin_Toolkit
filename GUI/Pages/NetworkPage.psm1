@@ -252,7 +252,7 @@ function Complete-NetworkRefreshPart {
     $n.Pending = [Math]::Max(0, $n.Pending - 1)
     if ($n.Pending -eq 0) {
         $n.C.refreshButton.IsEnabled = $true
-        $n.C.lastRefreshText.Text = 'Updated ' + (Get-Date).ToString('HH:mm:ss')
+        $n.C.lastRefreshText.Text = (Get-UiText -Text 'Updated') + ' ' + (Get-Date).ToString('HH:mm:ss')
         $n.LastRefresh = Get-Date
     }
 }

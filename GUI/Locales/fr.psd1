@@ -446,6 +446,7 @@
     'Unrestricted' = 'Sans restriction'
     'Update Defender definitions' = 'Mettre \u00E0 jour les d\u00E9finitions Defender'
     'Updated' = 'Mis \u00E0 jour'
+    'Uptime: {0} day(s)' = 'Disponibilit\u00E9 : {0} jour(s)'
     'Updates' = 'Mises \u00E0 jour'
     'Updating the virus definitions...' = 'Mise \u00E0 jour des d\u00E9finitions antivirus...'
     'Used GB' = 'Utilis\u00E9 (Go)'

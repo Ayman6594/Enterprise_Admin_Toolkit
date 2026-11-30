@@ -23,6 +23,7 @@ not recorded at the time.
 - `LICENSE` (MIT), `SECURITY.md`, `THREAT-MODEL.md`, lab test checklist.
 
 ### Fixed (found by testing on a real PC)
+- French: the side navigation was not translated (a line overwrote the translated title); "Updated" and "Uptime" labels are now translated.
 - Windows in French: the guest account was not found by name; it is now found by its well-known RID (501).
 - USB drive watch no longer writes a log line every 5 seconds or makes the status bar flicker.
 - Small partitions no longer show as "0 GB".
