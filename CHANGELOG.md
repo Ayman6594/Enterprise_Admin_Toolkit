@@ -3,7 +3,7 @@
 Format: [Keep a Changelog](https://keepachangelog.com/). No dates are given for v1.0-v4.0 because they were
 not recorded at the time.
 
-## [5.0.0] - unreleased
+## [5.0.0] - 2026-11-30
 
 ### Added
 - **Enterprise Operations Console** (WPF): dark/light/high-contrast themes, English and French, status

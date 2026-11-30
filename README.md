@@ -42,7 +42,7 @@ Tested on two environments:
 
 **Not tested:** monitoring a remote Windows machine across the network (the remote code path was only exercised through a local WinRM failure that was found and fixed), and Linux monitoring over SSH.
 
-**v5.0 GUI:** the logic is covered by `Tests\Test-ConsoleLogic.ps1` (config, rules, models, themes, languages, endpoint checks, task engine) and `Tests\Test-AdIntegration.ps1` (the real AD module code against an in-memory fake AD: parameters, properties, `-WhatIf`, errors, no password in logs). Both are run by the CI workflow on Windows PowerShell 5.1 and PowerShell 7 (the workflow had not yet run on GitHub when this was written). The window itself was checked by hand on a Windows 10 lab client (Dark theme, English and French labels, Reports, Logs, Settings, Endpoint, the scheduled report and the signing tool). **Not yet verified:** AD write actions on a live domain, Light/HighContrast themes, some Settings and USB-scan flows. A fake AD proves the toolkit calls the cmdlets correctly, not that a real domain accepts the change.
+**v5.0 GUI:** the logic is covered by `Tests\Test-ConsoleLogic.ps1` (config, rules, models, themes, languages, endpoint checks, task engine) and `Tests\Test-AdIntegration.ps1` (the real AD module code against an in-memory fake AD: parameters, properties, `-WhatIf`, errors, no password in logs). Both are run by the CI workflow on Windows PowerShell 5.1 and PowerShell 7 (the workflow passes on GitHub). The window itself was checked by hand on two Windows 10 PCs, a lab client and a second laptop (Dark theme, English and French labels, Reports, Logs, Settings, Endpoint, the scheduled report and the signing tool). **Not yet verified:** AD write actions on a live domain, Light/HighContrast themes, some Settings and USB-scan flows. A fake AD proves the toolkit calls the cmdlets correctly, not that a real domain accepts the change.
 
 ## Getting Started
 
@@ -54,7 +54,7 @@ Tested on two environments:
 git clone https://github.com/Ayman6594/Enterprise_Admin_Toolkit.git
 cd Enterprise_Admin_Toolkit
 .\Core\Start-Toolkit.ps1              # console menu
-.\GUI\Start-OperationsConsole.ps1      # v5.0 GUI (in development) - run as Administrator to see failed-logon data
+.\GUI\Start-OperationsConsole.ps1      # v5.0 GUI - run as Administrator to see failed-logon data
 .\Tests\Test-ConsoleLogic.ps1          # logic tests (no window needed)
 .\Tests\Test-AdIntegration.ps1        # AD code against a fake AD (no domain needed)
 .\Tools\New-ScheduledReport.ps1       # write a compliance report (add -Register -At 07:30 for a daily SYSTEM task)
@@ -144,7 +144,7 @@ cd Enterprise_Admin_Toolkit
 - The Reports module composes functions from System (v2.0), Security (v3.0), and Monitoring (v4.0): the clearest payoff of the "always return objects, never just print text" rule followed since v1.0.
 - Remote Windows monitoring requires WinRM enabled on the target (`Enable-PSRemoting`); Linux monitoring requires the `Posh-SSH` module and SSH access.
 
-## v5.0: Enterprise Operations Console (in development)
+## v5.0: Enterprise Operations Console
 
 WPF GUI that calls the same module functions as the console menu; it never re-implements their logic.
 
