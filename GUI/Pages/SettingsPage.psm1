@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Settings page of the Operations Console (v5.0, phase 3).
+    Settings page of the Operations Console (v5.0).
 
 .DESCRIPTION
     The form is generated from SettingsStore\Get-SettingDefinition. Save writes only the values
