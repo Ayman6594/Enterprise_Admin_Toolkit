@@ -149,7 +149,6 @@ function Select-ConsolePage {
 function New-NavItem {
     param([hashtable]$Definition)
     $title = [System.Security.SecurityElement]::Escape((Get-UiText -Text $Definition.Title))
-    $title = [System.Security.SecurityElement]::Escape($Definition.Title)
     $icon  = $Script:Icons[$Definition.Icon]
     $dim   = if ($Definition.Phase) { '0.6' } else { '1' }
     $xaml = @"

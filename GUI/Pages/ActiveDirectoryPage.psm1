@@ -309,7 +309,7 @@ function Complete-AdSummary {
         $first = @($Result.Output | Where-Object { $null -ne $_ }) | Select-Object -First 1
         if ($null -eq $first) { $entry.Status = 'Error'; $entry.Message = 'The query returned no data.' } else { $entry.Status = 'Ok'; $entry.Data = $first }
     }
-    $s.C.lastRefreshText.Text = 'Updated ' + (Get-Date).ToString('HH:mm:ss')
+    $s.C.lastRefreshText.Text = (Get-UiText -Text 'Updated') + ' ' + (Get-Date).ToString('HH:mm:ss')
     $s.C.refreshButton.IsEnabled = $true
     Update-AdBanner
 }

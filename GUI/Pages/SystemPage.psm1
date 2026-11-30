@@ -130,7 +130,7 @@ function Complete-SystemPart {
     $s.Pending = [Math]::Max(0, $s.Pending - 1)
     if ($s.Pending -eq 0) {
         $s.C.refreshButton.IsEnabled = $true
-        $s.C.lastRefreshText.Text = 'Updated ' + (Get-Date).ToString('HH:mm:ss')
+        $s.C.lastRefreshText.Text = (Get-UiText -Text 'Updated') + ' ' + (Get-Date).ToString('HH:mm:ss')
         $s.LastRefresh = Get-Date
     }
 }

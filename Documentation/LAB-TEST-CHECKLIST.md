@@ -43,7 +43,7 @@ Use a throw-away OU and accounts. Start the console as the delegated account.
 
 - [ ] Settings: change a value, save, restart the console, the value is kept; invalid values are refused
 - [ ] Profiles: load Lab, Production, Demo-Simulation into the form; nothing changes until Save
-- [ ] Themes Light and HighContrast; language French; everything readable
+- [ ] Themes Light and HighContrast on every page (Settings page seen and readable); language French; everything readable
 - [ ] Roles: map a Windows group to Viewer, Operator and Admin; disabled buttons match the role
 - [ ] Justification dialog on a sensitive AD action
 - [ ] Endpoint page on a PC that is **not** the development PC

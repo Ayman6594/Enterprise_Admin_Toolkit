@@ -541,7 +541,7 @@ function Update-DashboardResources {
     $c.memBar.Value = [double]$d.MemoryPercent
     $c.memText.Text = "$($d.MemoryPercent)%"
     $c.memBar.Foreground = Get-UiBrush -Key (Get-LevelBrushKey -Level (Get-IssueLevel -Issues $d.Issues -Prefix 'Memory'))
-    $c.uptimeText.Text = "Uptime: $($d.UptimeDays) day(s)"
+    $c.uptimeText.Text = (Get-UiText -Text 'Uptime: {0} day(s)' -FormatArgs @($d.UptimeDays))
 
     foreach ($disk in @($d.Disks)) {
         $level = ConvertTo-LevelFromStatus -Status ([string]$disk.Status)
@@ -686,7 +686,7 @@ function Complete-DashboardQuery {
 
     if ($p.Pending -eq 0) {
         $p.C.refreshButton.IsEnabled = $true
-        $p.C.lastRefreshText.Text = 'Updated ' + (Get-Date).ToString('HH:mm:ss')
+        $p.C.lastRefreshText.Text = (Get-UiText -Text 'Updated') + ' ' + (Get-Date).ToString('HH:mm:ss')
     }
 }
 
