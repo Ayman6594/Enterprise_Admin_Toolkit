@@ -41,7 +41,24 @@ function Write-ToolkitLog {
         if (-not (Test-Path $logDir)) {
             New-Item -Path $logDir -ItemType Directory -Force | Out-Null
         }
-        Add-Content -Path $Script:LogPath -Value $logLine -ErrorAction Stop
+
+        # The v5.0 GUI runs several queries in parallel background runspaces,
+        # and Add-Content takes an exclusive lock on the file - two runspaces
+        # logging at the same instant would make one of them fail. A named
+        # mutex serializes the writers (it is shared across runspaces of the
+        # same Windows session). Single-threaded callers pay almost nothing.
+        $mutex   = New-Object System.Threading.Mutex($false, "Local\EnterpriseAdminToolkitLog")
+        $hasLock = $false
+        try {
+            try { $hasLock = $mutex.WaitOne(3000) }
+            catch [System.Threading.AbandonedMutexException] { $hasLock = $true }
+
+            Add-Content -Path $Script:LogPath -Value $logLine -ErrorAction Stop
+        }
+        finally {
+            if ($hasLock) { $mutex.ReleaseMutex() }
+            $mutex.Dispose()
+        }
     }
     catch {
         Write-Warning "Could not write to log file: $($_.Exception.Message)"

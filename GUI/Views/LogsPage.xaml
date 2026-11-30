@@ -1,0 +1,67 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="28,24,28,24">
+  <Grid.RowDefinitions>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="*"/>
+    <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+
+  <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,14">
+    <StackPanel DockPanel.Dock="Left">
+      <TextBlock Text="Logs" Style="{DynamicResource H1}"/>
+      <TextBlock x:Name="fileText" Style="{DynamicResource Muted}" Margin="0,4,0,0"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+      <CheckBox x:Name="liveCheck" Content="Live" Style="{DynamicResource DarkCheck}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+      <Button x:Name="refreshButton" Content="Reload" Style="{DynamicResource PrimaryButton}"/>
+    </StackPanel>
+  </DockPanel>
+
+  <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+    <CheckBox x:Name="infoCheck" Content="INFO" IsChecked="True" Style="{DynamicResource DarkCheck}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+    <CheckBox x:Name="successCheck" Content="SUCCESS" IsChecked="True" Style="{DynamicResource DarkCheck}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+    <CheckBox x:Name="warnCheck" Content="WARN" IsChecked="True" Style="{DynamicResource DarkCheck}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+    <CheckBox x:Name="errorCheck" Content="ERROR" IsChecked="True" Style="{DynamicResource DarkCheck}" Margin="0,0,20,0" VerticalAlignment="Center"/>
+    <TextBox x:Name="filterBox" Style="{DynamicResource DarkTextBox}" Width="320" VerticalAlignment="Center"
+             ToolTip="Filter on any column (time, level, module, user, message)"/>
+    <TextBlock x:Name="countText" Style="{DynamicResource Caption}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+  </WrapPanel>
+
+  <TextBlock x:Name="logMessage" Grid.Row="2" Style="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+
+  <DataGrid x:Name="logGrid" Grid.Row="3" Style="{DynamicResource DarkGrid}" AutoGenerateColumns="False" IsReadOnly="True"
+            VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" MinHeight="260">
+    <DataGrid.Columns>
+      <DataGridTextColumn Header="Time" Binding="{Binding Time}" Width="150"/>
+      <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="80">
+        <DataGridTextColumn.ElementStyle>
+          <Style TargetType="TextBlock">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Level}" Value="ERROR"><Setter Property="Foreground" Value="{DynamicResource CritBrush}"/></DataTrigger>
+              <DataTrigger Binding="{Binding Level}" Value="WARN"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}"/></DataTrigger>
+              <DataTrigger Binding="{Binding Level}" Value="SUCCESS"><Setter Property="Foreground" Value="{DynamicResource OkBrush}"/></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </DataGridTextColumn.ElementStyle>
+      </DataGridTextColumn>
+      <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="120"/>
+      <DataGridTextColumn Header="User" Binding="{Binding User}" Width="120"/>
+      <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*"/>
+    </DataGrid.Columns>
+  </DataGrid>
+
+  <StackPanel Grid.Row="4" Margin="0,12,0,0">
+    <TextBox x:Name="detailText" Style="{DynamicResource DarkTextBox}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="90"
+             VerticalScrollBarVisibility="Auto" ToolTip="Full text of the selected line"/>
+    <WrapPanel Margin="0,10,0,0">
+      <Button x:Name="copyButton" Content="Copy" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" Margin="0,0,8,0"/>
+      <Button x:Name="csvButton" Content="Save CSV" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" Margin="0,0,8,0"/>
+      <Button x:Name="htmlButton" Content="Save HTML" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" Margin="0,0,8,0"/>
+      <Button x:Name="jsonButton" Content="Save JSON (SIEM)" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" Margin="0,0,8,0"/>
+      <Button x:Name="cefButton" Content="Save CEF (SIEM)" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" Margin="0,0,8,0"/>
+      <Button x:Name="folderButton" Content="Open log folder" Style="{DynamicResource GhostButton}" Padding="14,6,14,6"/>
+    </WrapPanel>
+  </StackPanel>
+</Grid>

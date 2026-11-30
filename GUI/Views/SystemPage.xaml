@@ -1,0 +1,64 @@
+<ScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              x:Name="pageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+              Background="Transparent">
+  <StackPanel Margin="28,24,28,24">
+
+    <DockPanel LastChildFill="False" Margin="0,0,0,20">
+      <StackPanel DockPanel.Dock="Left">
+        <TextBlock Text="System" Style="{DynamicResource H1}"/>
+        <TextBlock x:Name="subtitleText" Style="{DynamicResource Muted}" Margin="0,4,0,0"/>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock x:Name="lastRefreshText" Style="{DynamicResource Caption}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+        <Button x:Name="refreshButton" Content="Refresh" Style="{DynamicResource PrimaryButton}"/>
+      </StackPanel>
+    </DockPanel>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0" Style="{DynamicResource Card}" Margin="0,0,7,14">
+        <StackPanel>
+          <TextBlock Text="System information" Style="{DynamicResource H2}" Margin="0,0,0,8"/>
+          <StackPanel x:Name="infoHost"/>
+          <WrapPanel Margin="0,14,0,0">
+            <Button x:Name="infoDetailsButton" Content="Open details (copy / CSV)" Style="{DynamicResource GhostButton}" Padding="12,6,12,6" Margin="0,0,8,0"/>
+            <Button x:Name="softwareButton" Content="Installed software" Style="{DynamicResource GhostButton}" Padding="12,6,12,6" ToolTip="Reads the Uninstall registry keys - does not touch any installed package"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Style="{DynamicResource Card}" Margin="7,0,0,14">
+        <StackPanel>
+          <TextBlock Text="Disk usage" Style="{DynamicResource H2}" Margin="0,0,0,12"/>
+          <StackPanel x:Name="disksHost"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Border Style="{DynamicResource Card}">
+      <StackPanel>
+        <DockPanel LastChildFill="False" Margin="0,0,0,4">
+          <TextBlock x:Name="serviceCountText" DockPanel.Dock="Right" Style="{DynamicResource Caption}" VerticalAlignment="Center"/>
+          <TextBlock Text="Running services" Style="{DynamicResource H2}"/>
+        </DockPanel>
+        <TextBlock x:Name="serviceHint" Style="{DynamicResource Caption}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+        <TextBox x:Name="filterBox" Style="{DynamicResource DarkTextBox}" Margin="0,0,0,10" ToolTip="Filter by service name or display name"/>
+        <TextBlock x:Name="servicesMessage" Style="{DynamicResource Muted}" TextWrapping="Wrap" Visibility="Collapsed"/>
+        <DataGrid x:Name="servicesGrid" Style="{DynamicResource DarkGrid}" ColumnWidth="*" Height="320"
+                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+        <DockPanel LastChildFill="True" Margin="0,14,0,0">
+          <Button x:Name="restartButton" DockPanel.Dock="Left" Content="Restart selected service" Style="{DynamicResource GhostButton}" Padding="14,7,14,7" Margin="0,0,14,0"
+                  ToolTip="Administrator - asks for confirmation first"/>
+          <TextBlock x:Name="selectedText" Style="{DynamicResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+        </DockPanel>
+        <TextBlock x:Name="serviceStatus" Style="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+    </Border>
+
+  </StackPanel>
+</ScrollViewer>

@@ -1,0 +1,169 @@
+<ScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              x:Name="pageScroll"
+              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+              Background="Transparent">
+  <Grid Margin="28,24,28,24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Header -->
+    <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,20">
+      <StackPanel DockPanel.Dock="Left">
+        <TextBlock Text="Dashboard" Style="{DynamicResource H1}"/>
+        <TextBlock x:Name="subtitleText" Style="{DynamicResource Muted}" Margin="0,4,0,0"/>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock x:Name="lastRefreshText" Style="{DynamicResource Caption}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+        <CheckBox x:Name="autoRefreshCheck" Content="Auto-refresh" Style="{DynamicResource DarkCheck}" Margin="0,0,18,0" VerticalAlignment="Center"/>
+        <Button x:Name="refreshButton" Content="Refresh" Style="{DynamicResource PrimaryButton}"/>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- KPI tiles -->
+    <UniformGrid Grid.Row="1" Columns="3" Rows="2" Margin="-6,0,-6,8">
+        <Border x:Name="tileUsersCard" Tag="Users" ToolTip="Click for details" Style="{DynamicResource ClickCard}" Margin="6" Padding="18,16,18,16">
+          <StackPanel>
+            <Grid>
+              <TextBlock x:Name="tileUsersLabel" Text="DOMAIN USERS" Style="{DynamicResource KpiLabel}" HorizontalAlignment="Left"/>
+              <Path x:Name="tileUsersDot" Width="10" Height="10" Stretch="Uniform" Data="M5,2.2 A2.8,2.8 0 1 1 5,7.8 A2.8,2.8 0 1 1 5,2.2 Z" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" Fill="{DynamicResource NaBrush}"/>
+            </Grid>
+            <TextBlock x:Name="tileUsersValue" Text="..." Style="{DynamicResource KpiValue}" Margin="0,8,0,2"/>
+            <TextBlock x:Name="tileUsersSub" Text="" Style="{DynamicResource Caption}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="tileLockedCard" Tag="Locked" ToolTip="Click for details" Style="{DynamicResource ClickCard}" Margin="6" Padding="18,16,18,16">
+          <StackPanel>
+            <Grid>
+              <TextBlock x:Name="tileLockedLabel" Text="LOCKED ACCOUNTS" Style="{DynamicResource KpiLabel}" HorizontalAlignment="Left"/>
+              <Path x:Name="tileLockedDot" Width="10" Height="10" Stretch="Uniform" Data="M5,2.2 A2.8,2.8 0 1 1 5,7.8 A2.8,2.8 0 1 1 5,2.2 Z" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" Fill="{DynamicResource NaBrush}"/>
+            </Grid>
+            <TextBlock x:Name="tileLockedValue" Text="..." Style="{DynamicResource KpiValue}" Margin="0,8,0,2"/>
+            <TextBlock x:Name="tileLockedSub" Text="" Style="{DynamicResource Caption}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="tileFailedCard" Tag="Failed" ToolTip="Click for details" Style="{DynamicResource ClickCard}" Margin="6" Padding="18,16,18,16">
+          <StackPanel>
+            <Grid>
+              <TextBlock x:Name="tileFailedLabel" Text="FAILED LOGONS" Style="{DynamicResource KpiLabel}" HorizontalAlignment="Left"/>
+              <Path x:Name="tileFailedDot" Width="10" Height="10" Stretch="Uniform" Data="M5,2.2 A2.8,2.8 0 1 1 5,7.8 A2.8,2.8 0 1 1 5,2.2 Z" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" Fill="{DynamicResource NaBrush}"/>
+            </Grid>
+            <TextBlock x:Name="tileFailedValue" Text="..." Style="{DynamicResource KpiValue}" Margin="0,8,0,2"/>
+            <TextBlock x:Name="tileFailedSub" Text="" Style="{DynamicResource Caption}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="tileHealthCard" Tag="Health" ToolTip="Click for details" Style="{DynamicResource ClickCard}" Margin="6" Padding="18,16,18,16">
+          <StackPanel>
+            <Grid>
+              <TextBlock x:Name="tileHealthLabel" Text="SERVER HEALTH" Style="{DynamicResource KpiLabel}" HorizontalAlignment="Left"/>
+              <Path x:Name="tileHealthDot" Width="10" Height="10" Stretch="Uniform" Data="M5,2.2 A2.8,2.8 0 1 1 5,7.8 A2.8,2.8 0 1 1 5,2.2 Z" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" Fill="{DynamicResource NaBrush}"/>
+            </Grid>
+            <TextBlock x:Name="tileHealthValue" Text="..." Style="{DynamicResource KpiValue}" Margin="0,8,0,2"/>
+            <TextBlock x:Name="tileHealthSub" Text="" Style="{DynamicResource Caption}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="tileStorageCard" Tag="Storage" ToolTip="Click for details" Style="{DynamicResource ClickCard}" Margin="6" Padding="18,16,18,16">
+          <StackPanel>
+            <Grid>
+              <TextBlock x:Name="tileStorageLabel" Text="STORAGE USAGE" Style="{DynamicResource KpiLabel}" HorizontalAlignment="Left"/>
+              <Path x:Name="tileStorageDot" Width="10" Height="10" Stretch="Uniform" Data="M5,2.2 A2.8,2.8 0 1 1 5,7.8 A2.8,2.8 0 1 1 5,2.2 Z" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" Fill="{DynamicResource NaBrush}"/>
+            </Grid>
+            <TextBlock x:Name="tileStorageValue" Text="..." Style="{DynamicResource KpiValue}" Margin="0,8,0,2"/>
+            <TextBlock x:Name="tileStorageSub" Text="" Style="{DynamicResource Caption}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </Border>
+        <Border x:Name="tileAlertsCard" Tag="Alerts" ToolTip="Click for details" Style="{DynamicResource ClickCard}" Margin="6" Padding="18,16,18,16">
+          <StackPanel>
+            <Grid>
+              <TextBlock x:Name="tileAlertsLabel" Text="CRITICAL ALERTS" Style="{DynamicResource KpiLabel}" HorizontalAlignment="Left"/>
+              <Path x:Name="tileAlertsDot" Width="10" Height="10" Stretch="Uniform" Data="M5,2.2 A2.8,2.8 0 1 1 5,7.8 A2.8,2.8 0 1 1 5,2.2 Z" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" Fill="{DynamicResource NaBrush}"/>
+            </Grid>
+            <TextBlock x:Name="tileAlertsValue" Text="..." Style="{DynamicResource KpiValue}" Margin="0,8,0,2"/>
+            <TextBlock x:Name="tileAlertsSub" Text="" Style="{DynamicResource Caption}" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </Border>
+    </UniformGrid>
+
+    <!-- Resources + alerts -->
+    <Grid Grid.Row="2" Margin="0,8,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1.15*"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0" Style="{DynamicResource Card}" Margin="0,0,7,14">
+        <StackPanel>
+          <TextBlock Text="Resources" Style="{DynamicResource H2}"/>
+          <TextBlock x:Name="machineText" Style="{DynamicResource Caption}" Margin="0,3,0,16"/>
+
+          <Border x:Name="cpuBlock" Tag="Cpu" ToolTip="Click for CPU details" Style="{DynamicResource ClickBlock}">
+            <StackPanel>
+              <DockPanel LastChildFill="False" Margin="0,0,0,5">
+                <TextBlock x:Name="cpuText" DockPanel.Dock="Right" Text="--" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock Text="CPU" Foreground="{DynamicResource TextBrush}"/>
+              </DockPanel>
+              <ProgressBar x:Name="cpuBar" Style="{DynamicResource DarkProgress}" Value="0"/>
+            </StackPanel>
+          </Border>
+
+          <Border x:Name="memBlock" Tag="Memory" ToolTip="Click for memory details (installed modules per slot)" Style="{DynamicResource ClickBlock}">
+            <StackPanel>
+              <DockPanel LastChildFill="False" Margin="0,0,0,5">
+                <TextBlock x:Name="memText" DockPanel.Dock="Right" Text="--" Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock Text="Memory" Foreground="{DynamicResource TextBrush}"/>
+              </DockPanel>
+              <ProgressBar x:Name="memBar" Style="{DynamicResource DarkProgress}" Value="0"/>
+            </StackPanel>
+          </Border>
+
+          <TextBlock x:Name="uptimeText" Style="{DynamicResource Caption}" Margin="0,0,0,18"/>
+
+          <Border x:Name="disksBlock" Tag="Storage" ToolTip="Click for disk details" Style="{DynamicResource ClickBlock}">
+            <StackPanel>
+              <TextBlock Text="DISKS" Style="{DynamicResource KpiLabel}" Margin="0,0,0,10"/>
+              <StackPanel x:Name="disksHost"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="alertsCard" Tag="Alerts" ToolTip="Click for details" Grid.Column="1" Style="{DynamicResource ClickCard}" Margin="7,0,0,14">
+        <StackPanel>
+          <DockPanel LastChildFill="False" Margin="0,0,0,10">
+            <TextBlock x:Name="alertCountText" DockPanel.Dock="Right" Style="{DynamicResource Caption}" VerticalAlignment="Center"/>
+            <TextBlock Text="Alerts" Style="{DynamicResource H2}"/>
+          </DockPanel>
+          <StackPanel x:Name="alertsHost"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Services + failed logons -->
+    <Grid Grid.Row="3">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="1.15*"/>
+      </Grid.ColumnDefinitions>
+
+      <Border x:Name="servicesCard" Tag="Services" ToolTip="Click for details" Grid.Column="0" Style="{DynamicResource ClickCard}" Margin="0,0,7,0">
+        <StackPanel>
+          <TextBlock Text="Critical services" Style="{DynamicResource H2}" Margin="0,0,0,10"/>
+          <StackPanel x:Name="servicesHost"/>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="failedCard" Tag="Failed" ToolTip="Click for all captured events" Grid.Column="1" Style="{DynamicResource ClickCard}" Margin="7,0,0,0">
+        <StackPanel>
+          <TextBlock Text="Recent failed logons" Style="{DynamicResource H2}" Margin="0,0,0,10"/>
+          <TextBlock x:Name="failedMessage" Style="{DynamicResource Muted}" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,4,0,4"/>
+          <DataGrid x:Name="failedGrid" Style="{DynamicResource DarkGrid}" ColumnWidth="*"
+                    VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</ScrollViewer>

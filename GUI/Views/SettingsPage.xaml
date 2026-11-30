@@ -1,0 +1,54 @@
+<ScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              x:Name="pageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
+  <StackPanel Margin="28,24,28,24">
+
+    <StackPanel Margin="0,0,0,16">
+      <TextBlock Text="Settings" Style="{DynamicResource H1}"/>
+      <TextBlock x:Name="subtitleText" Style="{DynamicResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+    </StackPanel>
+
+    <Border x:Name="readOnlyBanner" Style="{DynamicResource Card}" Margin="0,0,0,14" Visibility="Collapsed">
+      <TextBlock x:Name="readOnlyText" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}"/>
+    </Border>
+
+    <Border Style="{DynamicResource Card}" Margin="0,0,0,14">
+      <StackPanel>
+        <TextBlock Text="Profiles" Style="{DynamicResource H2}"/>
+        <TextBlock Text="A profile is a named set of values (refresh, thresholds, safety). Loading one fills the form below - nothing changes until you press Save. Role mappings are never part of a profile." Style="{DynamicResource Caption}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+        <DataGrid x:Name="profilesGrid" Style="{DynamicResource DarkGrid}" ColumnWidth="*" Height="120"
+                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+        <WrapPanel Margin="0,12,0,0">
+          <Button x:Name="loadProfileButton" Content="Load into the form" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" Margin="0,0,8,0"/>
+          <Button x:Name="deleteProfileButton" Content="Delete" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" Margin="0,0,24,0"/>
+          <TextBox x:Name="profileNameBox" Style="{DynamicResource DarkTextBox}" Width="200" Margin="0,0,8,0" MaxLength="40" ToolTip="Profile name (letters, digits, space, - and _)"/>
+          <Button x:Name="saveProfileButton" Content="Save the form as a profile" Style="{DynamicResource GhostButton}" Padding="14,6,14,6"/>
+        </WrapPanel>
+        <TextBlock x:Name="profileStatus" Style="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+    </Border>
+
+    <StackPanel x:Name="settingsHost"/>
+
+    <WrapPanel Margin="0,4,0,0">
+      <Button x:Name="saveButton" Content="Save" Style="{DynamicResource PrimaryButton}" Padding="22,8,22,8" Margin="0,0,8,0"/>
+      <Button x:Name="revertButton" Content="Revert changes" Style="{DynamicResource GhostButton}" Padding="14,8,14,8" Margin="0,0,8,0"/>
+      <Button x:Name="defaultsButton" Content="Back to defaults" Style="{DynamicResource GhostButton}" Padding="14,8,14,8" Margin="0,0,8,0" ToolTip="Removes every override from Config\config.local.psd1"/>
+      <Button x:Name="restartButton" Content="Restart the console now" Style="{DynamicResource PrimaryButton}" Padding="16,8,16,8" Visibility="Collapsed"/>
+    </WrapPanel>
+    <TextBlock x:Name="settingsStatus" Style="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,10,0,14"/>
+
+    <Border Style="{DynamicResource Card}">
+      <StackPanel>
+        <TextBlock Text="About and diagnostics" Style="{DynamicResource H2}" Margin="0,0,0,8"/>
+        <StackPanel x:Name="aboutHost"/>
+        <WrapPanel Margin="0,14,0,0">
+          <Button x:Name="verifyAuditButton" Content="Verify the audit chain" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" Margin="0,0,8,0" ToolTip="Checks that no line of Logs\audit.chain was changed or removed in the middle"/>
+          <Button x:Name="copyDiagButton" Content="Copy diagnostics" Style="{DynamicResource GhostButton}" Padding="14,6,14,6" ToolTip="Version, role, settings and recent warnings - ready to paste into a ticket. No password, no secret."/>
+        </WrapPanel>
+        <TextBlock x:Name="aboutStatus" Style="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+    </Border>
+
+  </StackPanel>
+</ScrollViewer>

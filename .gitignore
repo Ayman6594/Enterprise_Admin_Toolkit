@@ -11,3 +11,7 @@ Config/secrets.psd1
 Thumbs.db
 
 Documentation/dashboard.html
+
+# Audit chain (hash-linked record of write actions) contains usernames and targets
+Logs/*.chain
+Reports/
