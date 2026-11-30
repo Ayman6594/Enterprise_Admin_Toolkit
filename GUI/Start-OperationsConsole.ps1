@@ -55,7 +55,7 @@ try {
     $roleInfo = Resolve-ConsoleRole -GroupName (Get-CurrentGroupName) -Access $config.Access
 
     $context = @{
-        Version      = '5.0 (phase 3 - in progress)'
+        Version      = '5.0.0'
         Role         = [string]$roleInfo.Role
         RoleSource   = [string]$roleInfo.Source
         RootPath     = $RootPath

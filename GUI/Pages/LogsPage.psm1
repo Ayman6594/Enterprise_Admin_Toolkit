@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Logs page of the Operations Console (v5.0, phase 3): viewer for Logs\toolkit.log.
+    Logs page of the Operations Console (v5.0): viewer for Logs\toolkit.log.
 
 .DESCRIPTION
     Reads the newest MaxLines lines with a shared read (the toolkit keeps writing

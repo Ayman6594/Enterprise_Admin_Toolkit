@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Reports page of the Operations Console (v5.0, phase 3).
+    Reports page of the Operations Console (v5.0).
 
 .DESCRIPTION
     Runs the existing Reports module functions (New-DailyHealthReport,
