@@ -16,7 +16,7 @@ It evolves through multiple versions, gradually adding advanced enterprise featu
 | v2.0 | System Administration Toolkit (Active Directory) | ✅ Built (System Administration fully tested; AD menu partially tested on a lab domain, see Testing status) |
 | v3.0 | Security Operations Toolkit (Blue Team) | ✅ Built (workstation features fully tested; Domain Admin audit and password policy review tested on a lab DC) |
 | v4.0 | Monitoring & Reporting Platform | ✅ Built (local monitoring and reports tested; remote Windows and Linux/SSH monitoring not yet tested) |
-| v5.0 | Enterprise Operations Console (WPF GUI) | 🧪 Feature-complete, in testing: pages verified on a lab client (Dark theme, English); AD writes covered by a fake-AD test but **not yet run against a live domain**; Light/HighContrast themes, French and several flows still to be checked (see `Documentation\LAB-TEST-CHECKLIST.md`) |
+| v5.0 | Enterprise Operations Console (WPF GUI) | ✅ Complete: verified on two Windows 10 PCs (Dark theme, English and French, all pages, exports, scheduled report, signing); CI green on Windows PowerShell 5.1 and PowerShell 7. AD writes are covered by a fake-AD test but **not yet run against a live domain**; Light/HighContrast themes still to be checked (see `Documentation\LAB-TEST-CHECKLIST.md`) |
 
 ## Quick start on a new PC
 
@@ -151,7 +151,7 @@ WPF GUI that calls the same module functions as the console menu; it never re-im
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Dark main window, side navigation, live dashboard (domain users, locked accounts, failed logons, server health, storage, critical alerts), background queries | Built; display verified on a lab client without RSAT (AD tiles untested) |
-| 2 | One page per module: Network, System, Security, Monitoring, Active Directory (last) | In progress: Network and System pages verified on a lab client; Security page verified; Monitoring page verified (Linux over SSH untested); Active Directory page written (user search, details with groups, unlock/enable/disable, secure password reset, group add/remove, create user, all with confirmations and protected accounts), **untested against a real domain controller** |
+| 2 | One page per module: Network, System, Security, Monitoring, Active Directory (last) | Done: Network and System pages verified on a lab client; Security page verified; Monitoring page verified (Linux over SSH untested); Active Directory page written (user search, details with groups, unlock/enable/disable, secure password reset, group add/remove, create user, all with confirmations and protected accounts), **untested against a real domain controller** |
 | 3 | Reports, Logs, Settings, roles, simulation, audit chain, export, themes, French, Endpoint security, SIEM export, tools | Built and covered by tests; Reports, Logs, Settings, Endpoint and French labels seen on a real desktop; Light/HighContrast, roles with real groups, simulation and the justification dialog still to check |
 
 **Design notes:**
