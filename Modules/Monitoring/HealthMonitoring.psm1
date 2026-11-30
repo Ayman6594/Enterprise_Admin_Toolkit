@@ -107,6 +107,78 @@ function Get-MemoryUsage {
     }
 }
 
+function Get-PhysicalMemoryInfo {
+    <#
+    .SYNOPSIS
+        Lists installed RAM modules slot by slot (capacity, speed, type, maker) plus slot totals.
+    .DESCRIPTION
+        Reads Win32_PhysicalMemory (one entry per installed module) and
+        Win32_PhysicalMemoryArray (how many slots the board has). Empty slots
+        are reported as rows with Status "Empty" - their names are not exposed
+        by Windows. Virtual machines often report no physical modules.
+    .PARAMETER ComputerName
+        Target machine. Defaults to the local machine.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter()] [string]$ComputerName = $env:COMPUTERNAME
+    )
+
+    try {
+        Write-ToolkitLog -Message "Reading physical memory modules on $ComputerName" -Level INFO -Module Monitoring
+
+        $remote = ($ComputerName -and $ComputerName -ne $env:COMPUTERNAME)
+        $modParams   = @{ ClassName = "Win32_PhysicalMemory";      ErrorAction = "Stop" }
+        $arrayParams = @{ ClassName = "Win32_PhysicalMemoryArray"; ErrorAction = "Stop" }
+        if ($remote) { $modParams["ComputerName"] = $ComputerName; $arrayParams["ComputerName"] = $ComputerName }
+
+        $modules = @(Get-CimInstance @modParams)
+        $arrays  = @(Get-CimInstance @arrayParams)
+
+        # SMBIOS memory type codes (the ones seen on current hardware).
+        $typeNames = @{ 20 = "DDR"; 21 = "DDR2"; 24 = "DDR3"; 26 = "DDR4"; 27 = "LPDDR"; 28 = "LPDDR2"; 29 = "LPDDR3"; 30 = "LPDDR4"; 34 = "DDR5"; 35 = "LPDDR5" }
+
+        $slots = @()
+        foreach ($m in ($modules | Sort-Object DeviceLocator)) {
+            $speed = if ($m.ConfiguredClockSpeed) { $m.ConfiguredClockSpeed } else { $m.Speed }
+            $typeCode = if ($m.SMBIOSMemoryType) { [int]$m.SMBIOSMemoryType } else { [int]$m.MemoryType }
+            $slots += [PSCustomObject]@{
+                Slot         = [string]$m.DeviceLocator
+                Bank         = [string]$m.BankLabel
+                CapacityGB   = [math]::Round($m.Capacity / 1GB, 1)
+                SpeedMHz     = $speed
+                Type         = if ($typeNames.ContainsKey($typeCode)) { $typeNames[$typeCode] } else { "Unknown ($typeCode)" }
+                Manufacturer = ([string]$m.Manufacturer).Trim()
+                PartNumber   = ([string]$m.PartNumber).Trim()
+                Status       = "Installed"
+            }
+        }
+
+        $slotCount = [int](($arrays | Measure-Object -Property MemoryDevices -Sum).Sum)
+        $maxKB     = ($arrays | Measure-Object -Property MaxCapacity -Sum).Sum
+        $empty     = [math]::Max(0, $slotCount - $slots.Count)
+        for ($i = 1; $i -le $empty; $i++) {
+            $slots += [PSCustomObject]@{ Slot = "(empty slot $i)"; Bank = ""; CapacityGB = 0; SpeedMHz = $null; Type = ""; Manufacturer = ""; PartNumber = ""; Status = "Empty" }
+        }
+
+        $result = [PSCustomObject]@{
+            ComputerName  = $ComputerName
+            TotalGB       = [math]::Round((($modules | Measure-Object -Property Capacity -Sum).Sum) / 1GB, 1)
+            SlotsTotal    = $slotCount
+            SlotsUsed     = $modules.Count
+            MaxCapacityGB = if ($maxKB) { [math]::Round($maxKB / 1MB, 0) } else { $null }
+            Slots         = $slots
+        }
+
+        Write-ToolkitLog -Message "Physical memory on $ComputerName - $($result.SlotsUsed) module(s), $($result.TotalGB) GB" -Level SUCCESS -Module Monitoring
+        return $result
+    }
+    catch {
+        Write-ToolkitLog -Message "Failed to read physical memory on $ComputerName - $($_.Exception.Message)" -Level ERROR -Module Monitoring
+        throw
+    }
+}
+
 function Get-RemoteDiskUsage {
     <#
     .SYNOPSIS
@@ -295,4 +367,4 @@ function Test-NetworkConnectivityHealth {
     }
 }
 
-Export-ModuleMember -Function Get-CPUUtilization, Get-MemoryUsage, Get-RemoteDiskUsage, Get-UptimeStatus, Get-ServiceHealthCheck, Test-NetworkConnectivityHealth
+Export-ModuleMember -Function Get-CPUUtilization, Get-MemoryUsage, Get-PhysicalMemoryInfo, Get-RemoteDiskUsage, Get-UptimeStatus, Get-ServiceHealthCheck, Test-NetworkConnectivityHealth

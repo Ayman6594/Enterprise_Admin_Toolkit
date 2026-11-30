@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.shell == 'powershell' && 'Windows PowerShell 5.1' || 'PowerShell 7' }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # $ErrorActionPreference = 'Stop' makes an exception thrown while a test runs fail the build
+      # (the test scripts only count assertions that ran).
+      - name: Console logic tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $global:LASTEXITCODE = 0
+          & .\Tests\Test-ConsoleLogic.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Active Directory tests (fake AD, no domain needed)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $global:LASTEXITCODE = 0
+          & .\Tests\Test-AdIntegration.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+  analyze:
+    name: PSScriptAnalyzer
+    runs-on: windows-latest
+    # Report-only until the first clean run: remove the next line to make errors fail the build.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Analyze
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Settings .\PSScriptAnalyzerSettings.psd1 |
+              Where-Object { $_.ScriptPath -notmatch '[\\/]Tests[\\/]' }
+          $results | Sort-Object Severity, RuleName | Format-Table Severity, RuleName, @{ n = 'File'; e = { $_.ScriptName } }, Line -AutoSize | Out-String -Width 200
+          $errors = @($results | Where-Object { $_.Severity -eq 'Error' })
+          Write-Host "$($results.Count) finding(s), $($errors.Count) error(s)"
+          if ($errors.Count -gt 0) { exit 1 }

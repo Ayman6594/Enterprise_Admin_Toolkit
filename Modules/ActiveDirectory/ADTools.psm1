@@ -18,6 +18,7 @@
 #>
 
 function New-ADUserAccount {
+    [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'One-time random password generated locally, never shown or logged; the user must change it at first logon.')]
     [CmdletBinding(SupportsShouldProcess = $true)]
     param(
         [Parameter(Mandatory = $true)] [string]$GivenName,
@@ -164,6 +165,7 @@ function Reset-ADUserPassword {
     param(
         [Parameter(Mandatory = $true)] [string]$SamAccountName,
         [Parameter()] [bool]$ForceChangeAtLogon = $true,
+        [Parameter()] [System.Security.SecureString]$NewPassword,
         [Parameter()] [System.Management.Automation.PSCredential]$Credential
     )
 
@@ -175,7 +177,9 @@ function Reset-ADUserPassword {
 
     if ($PSCmdlet.ShouldProcess($SamAccountName, "Reset AD user password")) {
         try {
-            $securePassword = Read-Host -Prompt "Enter new password for $SamAccountName" -AsSecureString
+            # The console menu prompts here; callers that already hold the password (the v5.0 GUI)
+            # pass it as a SecureString so nothing is ever typed into a console prompt.
+            $securePassword = if ($NewPassword) { $NewPassword } else { Read-Host -Prompt "Enter new password for $SamAccountName" -AsSecureString }
 
             Write-ToolkitLog -Message "Resetting password for AD user '$SamAccountName' (ForceChangeAtLogon=$ForceChangeAtLogon)" -Level WARN -Module ActiveDirectory
 
@@ -313,6 +317,160 @@ function Get-LockedADUsers {
     }
     catch {
         Write-ToolkitLog -Message "Failed to retrieve locked AD users: $($_.Exception.Message)" -Level ERROR -Module ActiveDirectory
+        throw
+    }
+}
+
+function Get-ADUserSummary {
+    <#
+    .SYNOPSIS
+        Counts domain user accounts by state (total / enabled / disabled / locked out).
+    .DESCRIPTION
+        Read-only. Added in v5.0 for the console dashboard. The total includes
+        built-in accounts (Administrator, Guest, krbtgt). It loads every user
+        object once, which is fine for a lab or small/medium domain; a very
+        large domain would want a paged or indexed count instead.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter()] [System.Management.Automation.PSCredential]$Credential
+    )
+
+    if (-not (Test-ADModuleAvailable)) {
+        Write-ToolkitLog -Message "ActiveDirectory module not available - cannot summarize users" -Level ERROR -Module ActiveDirectory
+        Write-Warning "The ActiveDirectory module (RSAT) is not installed on this machine."
+        return
+    }
+
+    try {
+        Write-ToolkitLog -Message "Summarizing domain user accounts" -Level INFO -Module ActiveDirectory
+
+        $userParams   = @{ Filter = "*"; ErrorAction = "Stop" }
+        $lockParams   = @{ LockedOut = $true; UsersOnly = $true; ErrorAction = "Stop" }
+        $domainParams = @{ ErrorAction = "Stop" }
+        if ($Credential) {
+            $userParams["Credential"]   = $Credential
+            $lockParams["Credential"]   = $Credential
+            $domainParams["Credential"] = $Credential
+        }
+
+        $users   = @(Get-ADUser @userParams)
+        $locked  = @(Search-ADAccount @lockParams)
+        $domain  = (Get-ADDomain @domainParams).DNSRoot
+        $enabled = @($users | Where-Object { $_.Enabled }).Count
+
+        $result = [PSCustomObject]@{
+            DomainName     = $domain
+            TotalUsers     = $users.Count
+            EnabledUsers   = $enabled
+            DisabledUsers  = $users.Count - $enabled
+            LockedOutUsers = $locked.Count
+        }
+
+        Write-ToolkitLog -Message "User summary: $($result.TotalUsers) total, $($result.DisabledUsers) disabled, $($result.LockedOutUsers) locked" -Level SUCCESS -Module ActiveDirectory
+        return $result
+    }
+    catch {
+        Write-ToolkitLog -Message "Failed to summarize AD users: $($_.Exception.Message)" -Level ERROR -Module ActiveDirectory
+        throw
+    }
+}
+
+function Search-ADUserAccount {
+    <#
+    .SYNOPSIS
+        Finds user accounts whose logon name or display name contains the search text (read-only).
+    .DESCRIPTION
+        Added in v5.0 for the console. The text is used as a -like pattern through a
+        variable (never built into a filter string), so it cannot alter the query.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)] [string]$SearchText,
+        [Parameter()] [ValidateRange(1, 1000)] [int]$MaxResults = 100,
+        [Parameter()] [System.Management.Automation.PSCredential]$Credential
+    )
+
+    if (-not (Test-ADModuleAvailable)) {
+        Write-ToolkitLog -Message "ActiveDirectory module not available - cannot search users" -Level ERROR -Module ActiveDirectory
+        Write-Warning "The ActiveDirectory module (RSAT) is not installed on this machine."
+        return
+    }
+
+    try {
+        Write-ToolkitLog -Message "Searching AD users for '$SearchText'" -Level INFO -Module ActiveDirectory
+        $pattern = "*$SearchText*"
+        $params = @{
+            Filter        = { SamAccountName -like $pattern -or Name -like $pattern }
+            Properties    = "LockedOut", "LastLogonDate", "PasswordLastSet", "Description"
+            ResultSetSize = $MaxResults
+            ErrorAction   = "Stop"
+        }
+        if ($Credential) { $params["Credential"] = $Credential }
+
+        $result = Get-ADUser @params | Select-Object SamAccountName, Name, Enabled, LockedOut, LastLogonDate, PasswordLastSet, Description
+
+        Write-ToolkitLog -Message "Search '$SearchText' found $((Get-ItemCount $result)) user(s)" -Level SUCCESS -Module ActiveDirectory
+        return $result
+    }
+    catch {
+        Write-ToolkitLog -Message "Failed to search AD users for '$SearchText': $($_.Exception.Message)" -Level ERROR -Module ActiveDirectory
+        throw
+    }
+}
+
+function Get-ADUserDetail {
+    <#
+    .SYNOPSIS
+        One user's account state and group memberships (read-only).
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)] [string]$SamAccountName,
+        [Parameter()] [System.Management.Automation.PSCredential]$Credential
+    )
+
+    if (-not (Test-ADModuleAvailable)) {
+        Write-ToolkitLog -Message "ActiveDirectory module not available - cannot read user details" -Level ERROR -Module ActiveDirectory
+        Write-Warning "The ActiveDirectory module (RSAT) is not installed on this machine."
+        return
+    }
+
+    try {
+        Write-ToolkitLog -Message "Reading AD user details for '$SamAccountName'" -Level INFO -Module ActiveDirectory
+        $params = @{
+            Identity    = $SamAccountName
+            Properties  = "MemberOf", "LockedOut", "LastLogonDate", "PasswordLastSet", "PasswordExpired", "PasswordNeverExpires", "Description", "EmailAddress", "Created"
+            ErrorAction = "Stop"
+        }
+        if ($Credential) { $params["Credential"] = $Credential }
+        $u = Get-ADUser @params
+
+        # MemberOf holds distinguished names: keep the group name (the first CN; commas inside it are escaped as "\,")
+        $groups = @($u.MemberOf | ForEach-Object { if ([string]$_ -match '^CN=((?:\\.|[^,])+)') { $Matches[1] -replace '\\,', ',' } } | Sort-Object)
+
+        $result = [PSCustomObject]@{
+            SamAccountName       = $u.SamAccountName
+            Name                 = $u.Name
+            UserPrincipalName    = $u.UserPrincipalName
+            Enabled              = $u.Enabled
+            LockedOut            = $u.LockedOut
+            PasswordLastSet      = $u.PasswordLastSet
+            PasswordExpired      = $u.PasswordExpired
+            PasswordNeverExpires = $u.PasswordNeverExpires
+            LastLogonDate        = $u.LastLogonDate
+            Created              = $u.Created
+            EmailAddress         = $u.EmailAddress
+            Description          = $u.Description
+            DistinguishedName    = $u.DistinguishedName
+            Groups               = $groups
+        }
+
+        Write-ToolkitLog -Message "Read details of '$SamAccountName' ($($groups.Count) group(s))" -Level SUCCESS -Module ActiveDirectory
+        return $result
+    }
+    catch {
+        Write-ToolkitLog -Message "Failed to read AD user '$SamAccountName': $($_.Exception.Message)" -Level ERROR -Module ActiveDirectory
         throw
     }
 }

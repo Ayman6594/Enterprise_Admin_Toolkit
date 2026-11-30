@@ -1,0 +1,62 @@
+<ScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              x:Name="pageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
+  <StackPanel Margin="28,24,28,24">
+
+    <StackPanel Margin="0,0,0,20">
+      <TextBlock Text="Reports" Style="{DynamicResource H1}"/>
+      <TextBlock x:Name="subtitleText" Style="{DynamicResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+    </StackPanel>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <Border Grid.Row="0" Grid.Column="0" Style="{DynamicResource Card}" Margin="0,0,7,14">
+        <StackPanel>
+          <TextBlock Text="Daily health report" Style="{DynamicResource H2}"/>
+          <TextBlock Text="CPU, memory, uptime, disks and issues of one Windows computer." Style="{DynamicResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+          <TextBox x:Name="healthHostBox" Style="{DynamicResource DarkTextBox}" Margin="0,0,0,10" ToolTip="Computer name (empty = this computer)"/>
+          <Button x:Name="healthButton" Content="Generate" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Left" Padding="16,7,16,7"/>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Row="0" Grid.Column="1" Style="{DynamicResource Card}" Margin="7,0,0,14">
+        <StackPanel>
+          <TextBlock Text="Security report" Style="{DynamicResource H2}"/>
+          <TextBlock Text="Failed logons and security events by category. Needs Administrator rights." Style="{DynamicResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+          <TextBox x:Name="secHoursBox" Style="{DynamicResource DarkTextBox}" Margin="0,0,0,10" ToolTip="Look-back window in hours (1-720)"/>
+          <Button x:Name="secButton" Content="Generate" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Left" Padding="16,7,16,7"/>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Row="1" Grid.Column="0" Style="{DynamicResource Card}" Margin="0,0,7,14">
+        <StackPanel>
+          <TextBlock Text="Server audit" Style="{DynamicResource H2}"/>
+          <TextBlock Text="System information, local administrators, disks and the number of installed programs (this computer)." Style="{DynamicResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+          <Button x:Name="auditButton" Content="Generate" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Left" Padding="16,7,16,7"/>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Row="1" Grid.Column="1" Style="{DynamicResource Card}" Margin="7,0,0,14">
+        <StackPanel>
+          <TextBlock Text="HTML dashboard" Style="{DynamicResource H2}"/>
+          <TextBlock Text="One styled HTML page with health, security and audit. Written where you choose." Style="{DynamicResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+          <WrapPanel>
+            <Button x:Name="dashButton" Content="Choose file and generate" Style="{DynamicResource PrimaryButton}" Padding="16,7,16,7" Margin="0,0,8,0"/>
+            <Button x:Name="openFileButton" Content="Open the file" Style="{DynamicResource GhostButton}" Padding="14,7,14,7" Visibility="Collapsed"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <TextBlock x:Name="reportStatus" Style="{DynamicResource Muted}" TextWrapping="Wrap"/>
+    <TextBlock Text="Health, security and audit reports open in a detail window: Copy, Save CSV and Save HTML are available there." Style="{DynamicResource Caption}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+  </StackPanel>
+</ScrollViewer>
